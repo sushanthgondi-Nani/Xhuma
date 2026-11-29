@@ -17,7 +17,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
+<style>dialog:not([open]){display:none!important}</style>
 <script src="boot.js"></script>
 </head><body>
 
@@ -77,7 +78,8 @@
         <div class="field"><label for="loc">Location</label><input type="text" id="loc" placeholder="Area or city" autocomplete="off"></div>
         <div class="field"><label for="cat">Category</label><select id="cat"></select></div>
         <div class="field"><label for="mode">Where it happens</label><select id="mode"><option value="">In person or online</option><option>In person</option><option>Online</option></select></div>
-        <div class="field"><label for="rate">Budget per hour: <span id="rateOut">any</span></label><input type="range" id="rate" min="100" max="20000" step="50" value="20000"></div>
+        <div class="field"><label for="unitF">Price type</label><select id="unitF"><option value="">Any</option><option value="hour">Per hour</option><option value="session">Per session</option><option value="month">Per month</option></select></div>
+        <div class="field"><label for="rate">Budget: <span id="rateOut">pick a price type first</span></label><input type="range" id="rate" min="100" max="20000" step="50" value="20000" disabled></div>
         <div class="field"><label for="sort">Sort by</label><select id="sort"><option value="best">Best match</option><option value="low">Price, low to high</option><option value="exp">Most experience</option><option value="rate">Top rated</option></select></div>
       </div>
       <div class="grid"><div class="field"><label for="minYears">Minimum experience (years)</label><input id="minYears" type="number" min="0" max="60" value="0"></div><div class="field"><label for="findQual">Qualification</label><select id="findQual"><option value="">Any qualification</option></select></div></div>
@@ -126,7 +128,8 @@
       <div class="grid">
         <div class="field"><label for="fCat">Category</label><select id="fCat"></select></div>
         <div class="field"><label for="fMode">Where you teach</label><select id="fMode"><option>In person</option><option>Online</option><option>Both</option></select></div>
-        <div class="field"><label for="fRate">Price per hour (₹)</label><input type="number" id="fRate" min="0" max="20000" step="50" inputmode="numeric"></div>
+        <div class="field"><label for="fUnit">How do you charge?</label><select id="fUnit"><option value="hour">Per hour</option><option value="session">Per session</option><option value="month">Per month</option></select></div>
+        <div class="field"><label for="fRate">Your price (₹)</label><input type="number" id="fRate" min="0" max="20000" step="50" inputmode="numeric"></div>
         <div class="field"><label for="fYears">Years of experience</label><input type="number" id="fYears" min="0" max="60" inputmode="numeric"></div>
       </div>
       <div class="grid">
@@ -375,5 +378,5 @@
 <noscript><p style="position:relative;z-index:30;padding:2em;color:#16253B"><b>Xhuma</b> connects learners with tutors across every field of learning, in person or online. It is free for learners. Please turn on JavaScript to browse tutors.</p></noscript>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=3"></script>
 </body></html>

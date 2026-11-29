@@ -322,3 +322,5 @@ input[type=range],.check input{accent-color:var(--accent)}
 .or:before,.or:after{content:"";flex:1;height:1px;background:var(--glass-border)}
 .forgot{text-align:center}
 .authtabs button{white-space:nowrap;padding:.65em .4em}
+
+dialog:not([open]){display:none!important}
