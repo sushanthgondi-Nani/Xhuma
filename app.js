@@ -480,16 +480,26 @@
   function authMode(create){
     creating=create;
     $('authSubmit').textContent=create?'Create account':'Sign in';
-    $('authMode').textContent=create?'Back to sign in':'Create an account';
+    $('tabIn').setAttribute('aria-selected',create?'false':'true');
+    $('tabUp').setAttribute('aria-selected',create?'true':'false');
     $('password').autocomplete=create?'new-password':'current-password';
     $('password').value='';
     msg('m1','');
   }
-  $('authMode').onclick=function(){authMode(!creating);};
+  $('tabIn').onclick=function(){authMode(false);};
+  $('tabUp').onclick=function(){authMode(true);};
+  $('googleBtn').onclick=function(){
+    authAction(this,async function(){
+      var r=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/'}});
+      if(r.error)throw r.error;
+    },'Google sign-in is not available right now. Please use your email and password.');
+  };
   function authError(e,fallback){
     var m=String((e&&e.message)||'').toLowerCase(),c=String((e&&e.code)||'').toLowerCase();
     if(m.indexOf('not confirmed')>-1||c==='email_not_confirmed')return 'Please open the verification link we emailed you first, then sign in. You can ask for a new link below.';
     if(c.indexOf('rate_limit')>-1||m.indexOf('rate limit')>-1||(e&&e.status===429))return 'Too many attempts. Please wait a few minutes and try again.';
+    if(c==='invalid_credentials'||m.indexOf('invalid login')>-1)return 'Email or password is not correct, or you have not created an account yet. New here? Tap "Create account" above.';
+    if(c==='provider_disabled'||m.indexOf('not enabled')>-1||m.indexOf('unsupported provider')>-1)return 'Google sign-in is not switched on yet. Please use your email and password for now.';
     return fallback;
   }
   async function authAction(button,action,error){

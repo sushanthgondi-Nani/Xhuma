@@ -310,3 +310,15 @@ input[type=range],.check input{accent-color:var(--accent)}
 .upibox code{font-size:1.05em;word-break:break-all;color:var(--heading)}
 .paysteps{margin:.4em 0 0 1.2em;padding:0;display:grid;gap:.35em;font-size:.93em;color:var(--body-muted)}
 .paydlg h2{font-size:1.6em;line-height:1.15}
+
+.authtabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:9999px;background:var(--soft);margin-bottom:1.1em}
+.authtabs button{border:0;background:transparent;border-radius:9999px;padding:.65em 1em;font:inherit;font-weight:500;color:var(--heading);cursor:pointer}
+.authtabs button[aria-selected="true"]{background:#fff;color:var(--accent);box-shadow:0 2px 8px rgba(30,60,110,.12)}
+#authFields{display:grid;gap:1em}
+#authFields .authtabs{margin-bottom:0}
+.gbtn{width:100%;gap:.6em;padding:.8em 1.3em}
+.btn.wide{width:100%;padding:.85em 1.3em}
+.or{display:flex;align-items:center;gap:.8em;color:#6b7a90;font-size:.82em}
+.or:before,.or:after{content:"";flex:1;height:1px;background:var(--glass-border)}
+.forgot{text-align:center}
+.authtabs button{white-space:nowrap;padding:.65em .4em}
