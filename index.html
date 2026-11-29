@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Xhuma: find your tutor, start learning</title>
+<meta name="description" content="Xhuma connects learners with tutors across every field of learning, in person or online. Free for learners.">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#F6FAFF">
+<meta property="og:title" content="Xhuma: find your tutor, start learning">
+<meta property="og:description" content="Find tutors by skill, place, budget and time.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Xhuma">
+<meta property="og:url" content="https://xhuma-flame.vercel.app/">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://xhuma-flame.vercel.app/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Xhuma","url":"https://xhuma-flame.vercel.app/","description":"Xhuma connects learners with tutors across every field of learning, in person or online. Free for learners."}</script>
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="boot.js"></script>
+</head><body>
+
+
+<div class="shell">
+  <header class="nav rv" id="nav" style="--from:-0.75rem;--d:150ms">
+    <button class="brand" type="button" data-go="home" aria-label="Xhuma home">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M5 5l14 14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M19 5L5 19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity="0.5"/>
+      </svg>
+      Xhuma
+    </button>
+    <nav class="linkpill" aria-label="Main">
+      <button type="button" data-go="learn" id="navLearn">Find a tutor</button>
+      <button type="button" data-go="desk" id="navTeach" hidden>Dashboard</button>
+      <button type="button" data-go="account" id="navAccount" hidden>Account settings</button>
+    </nav>
+    <button class="pill" type="button" data-go="teach" id="navGo">I want to teach</button>
+  </header>
+
+  <!-- HOME -->
+  <section class="hero" id="v-home">
+    <div class="col">
+      <p class="badge rv" style="--from:1.25rem;--d:320ms">Free for learners</p>
+      <h1 id="h1">Find your tutor. Start learning.</h1>
+      <p class="subline" id="subline">Xhuma connects curious minds with tutors across every field of learning. Contact them directly, with no sign-up.</p>
+      <div class="choices rv" style="--from:1.25rem;--d:1450ms">
+        <button class="pill big" type="button" data-go="learn">I'm a learner</button>
+      </div>
+      <button class="more rv" style="--from:1rem;--d:1800ms" type="button" id="moreBtn">What is Xhuma? &darr;</button>
+    </div>
+    <footer class="herofoot rv" style="--from:1.25rem;--d:1650ms">© 2026 Xhuma — learning, on your schedule. · <button type="button" class="tlink" data-go="privacy">Privacy</button> · <button type="button" class="tlink" data-go="terms">Terms</button></footer>
+  </section>
+
+  <!-- LEARN -->
+  <section class="about" id="v-about" aria-labelledby="aboutH">
+    <h2 id="aboutH">What is Xhuma?</h2>
+    <p class="lead">Xhuma is a directory of tutors across every field of learning, in person or online. Learners search and contact tutors for free. Tutors register once, with no commission.</p>
+    <div class="steps3">
+      <div><span class="n">01</span><h3>Search</h3><p>Filter by skill, place, budget and time.</p></div>
+      <div><span class="n">02</span><h3>Connect</h3><p>Open a profile and send an enquiry.</p></div>
+      <div><span class="n">03</span><h3>Learn</h3><p>Free for learners. Tutors register once, no commission.</p></div>
+    </div>
+    <div class="cta">
+      <button class="pill big" type="button" data-go="learn">Find a tutor</button>
+      
+    </div>
+  </section>
+
+  <section class="app" id="v-learn" hidden>
+    <h2>Find a tutor</h2>
+    <p class="sub">No sign-up needed. Narrow it down by what you want to learn, where, how much you can spend and when you are free.</p>
+    <div class="glass panel">
+      <div class="grid">
+        <div class="field"><label for="q">Skill or subject</label><input type="text" id="q" placeholder="Guitar, Class 10 maths, baking" autocomplete="off"></div>
+        <div class="field"><label for="loc">Location</label><input type="text" id="loc" placeholder="Area or city" autocomplete="off"></div>
+        <div class="field"><label for="cat">Category</label><select id="cat"></select></div>
+        <div class="field"><label for="mode">Where it happens</label><select id="mode"><option value="">In person or online</option><option>In person</option><option>Online</option></select></div>
+        <div class="field"><label for="rate">Budget per hour: <span id="rateOut">any</span></label><input type="range" id="rate" min="100" max="20000" step="50" value="20000"></div>
+        <div class="field"><label for="sort">Sort by</label><select id="sort"><option value="best">Best match</option><option value="low">Price, low to high</option><option value="exp">Most experience</option><option value="rate">Top rated</option></select></div>
+      </div>
+      <div class="grid"><div class="field"><label for="minYears">Minimum experience (years)</label><input id="minYears" type="number" min="0" max="60" value="0"></div><div class="field"><label for="findQual">Qualification</label><select id="findQual"><option value="">Any qualification</option></select></div></div>
+      <div class="avail">
+        <div><span class="lab">Day</span><div class="chips" id="dayChips"></div></div>
+        <div><span class="lab">Time</span><div class="chips" id="bandChips"></div></div>
+        <label class="check"><input type="checkbox" id="fullOnly"> Full-time tutors only</label>
+      </div>
+    </div>
+    <div class="rhead"><strong id="count">Tutors</strong><span class="note" id="status"></span></div>
+    <div class="glass list" id="list"></div>
+    <div class="afoot"><span>© 2026 Xhuma · <button type="button" class="tlink" data-go="privacy">Privacy</button> · <button type="button" class="tlink" data-go="terms">Terms</button></span></div>
+  </section>
+
+  <section class="app" id="v-teach" hidden>
+    <h2 id="tTitle">Teach on Xhuma</h2>
+    <p class="sub" id="tSub">Sign in or create a tutor account.</p>
+    <div class="steps" id="steps">
+      <span data-s="1">1. Account</span><span data-s="2">2. Your profile</span><span data-s="3">3. Make it public</span><span data-s="4">4. Approval</span>
+    </div>
+
+    <form class="glass panel formbox" id="s1" method="post" novalidate>
+      <fieldset id="authFields" disabled style="border:0;padding:0;margin:0;min-width:0">
+        <div class="field"><label for="email">Email address</label><input type="email" id="email" autocomplete="username" required></div>
+        <div class="field"><label for="password">Password</label><input type="password" id="password" autocomplete="current-password" required></div>
+        <div class="actions"><button class="btn solid" type="submit" id="authSubmit">Sign in</button><button class="btn" type="button" id="authMode">Create an account</button><button class="btn" type="button" id="resetPassword">Reset password</button></div>
+      </fieldset>
+      <div class="actions" id="verifyActions" hidden><button class="btn" type="button" id="verifySend">Resend verification email</button></div>
+      <div class="msg" id="m1" role="status" aria-live="polite"></div>
+    </form>
+
+    <form class="glass panel formbox" id="s2" novalidate hidden>
+      <div class="field"><label for="fName">Full name</label><input id="fName" maxlength="60" autocomplete="name"></div>
+      <div class="field"><label for="fPhone">WhatsApp number (10 digits)</label><input type="tel" id="fPhone" inputmode="numeric" maxlength="10" autocomplete="tel"></div>
+      <div class="field"><label for="fEmail">Contact email (optional)</label><input type="email" id="fEmail" maxlength="120"></div>
+      <label class="check"><input type="checkbox" id="fShow" checked> Show my phone number and email on my public profile, so learners can reach me directly</label>
+      <div class="photo">
+        <div class="avatar big" id="phPrev" aria-hidden="true"></div>
+        <div class="field"><label for="fPhoto">Profile picture (optional)</label><input type="file" id="fPhoto" accept="image/jpeg,image/png,image/webp"><span class="hint">Optional. A clear face photo helps learners trust you. JPG, PNG or WebP, resized on your device.</span></div>
+      </div>
+      <div class="field"><label for="fSkill">What you teach</label><input type="text" id="fSkill" maxlength="80" placeholder="Acoustic guitar from scratch"></div>
+      <div class="grid">
+        <div class="field"><label for="fCat">Category</label><select id="fCat"></select></div>
+        <div class="field"><label for="fMode">Where you teach</label><select id="fMode"><option>In person</option><option>Online</option><option>Both</option></select></div>
+        <div class="field"><label for="fRate">Price per hour (₹)</label><input type="number" id="fRate" min="0" max="20000" step="50" inputmode="numeric"></div>
+        <div class="field"><label for="fYears">Years of experience</label><input type="number" id="fYears" min="0" max="60" inputmode="numeric"></div>
+      </div>
+      <div class="grid">
+        <div class="field"><label for="fQual">Highest qualification</label><select id="fQual"></select></div>
+        <div class="field"><label for="fQinfo">Degree or certificate, and institution</label><input type="text" id="fQinfo" maxlength="100" placeholder="B.Tech Computer Science, JNTU"></div>
+      </div>
+      <div class="field"><label for="fArea">Location, or "Online"</label><input type="text" id="fArea" placeholder="City or general area only" maxlength="60"></div>
+      <div class="field"><label for="fBio">About your teaching</label><textarea id="fBio" maxlength="240" placeholder="Who you teach and what they can do after a few weeks."></textarea></div>
+      <div class="field">
+        <span class="fl">When you are available</span>
+        <label class="check"><input type="checkbox" id="fFull"> Full-time, any day and any time</label>
+        <div class="pick" id="pick"></div>
+      </div>
+      <div class="msg" id="m2" role="status" aria-live="polite"></div>
+      <div class="actions"><button class="btn solid" type="submit" id="pub">Save and continue</button></div>
+    </form>
+
+    <dialog class="glass paydlg" id="payDlg" aria-labelledby="payT">
+      <form id="s3" novalidate>
+        <h2 id="payT" style="margin:0 0 .3em">Make your profile public</h2>
+        <p class="sub" style="margin:0 0 .8em">Your profile is ready. Submit it for approval and it goes online for everyone to see.</p>
+        <div class="feebox"><span class="lab">One-time registration</span><b>₹99</b><span class="note">Pay once. No renewals, no commission.</span></div>
+        <div id="payBox"></div>
+        <div class="msg" id="m3" role="status" aria-live="polite"></div>
+        <div class="actions"><button class="btn solid" type="submit" id="payGo">Submit for approval</button><button class="btn" type="button" id="back2">Back</button></div>
+      </form>
+    </dialog>
+
+    <div class="glass panel formbox" id="s4" hidden>
+      <h2 style="margin:0" id="s4T">Approval in progress</h2>
+      <p class="sub" id="m4" style="margin:0">Your payment details are with us.</p>
+      <div class="actions"><button class="btn solid" type="button" data-go="desk">Go to my dashboard</button><button class="btn" type="button" data-go="learn">See the tutor list</button><button class="btn" type="button" id="edit">Edit my profile</button></div>
+    </div>
+    <div class="afoot"><span>© 2026 Xhuma · <button type="button" class="tlink" data-go="privacy">Privacy</button> · <button type="button" class="tlink" data-go="terms">Terms</button></span><span>Your listing is tied to the account you are signed in with.</span></div>
+  </section>
+
+  <section class="app" id="v-account" hidden>
+    <h2>Account settings</h2>
+    <div class="glass panel formbox" id="accountSignIn">
+      <p>Sign in to manage your tutor account.</p>
+      <div class="actions"><button class="btn solid" type="button" data-go="teach">Tutor sign in</button></div>
+    </div>
+    <div class="glass panel formbox" id="session" hidden>
+      <div class="actions">
+        <button class="btn" type="button" id="signOut">Sign out</button>
+        <button class="btn" type="button" id="deleteAccount">Delete account</button>
+      </div>
+      <span role="status" id="sessionError"></span>
+    </div>
+    <dialog class="glass panel formbox" id="deleteDialog" aria-labelledby="deleteTitle">
+      <form id="deleteForm" method="dialog">
+        <h2 id="deleteTitle">Delete tutor account?</h2>
+        <p>This permanently deletes your sign-in, tutor profile, learner requests, reviews and dashboard data. It does not refund payments.</p>
+        <div class="field"><label for="deletePassword">Confirm your password</label><input type="password" id="deletePassword" autocomplete="current-password" required></div>
+        <div class="msg" id="deleteStatus" role="status"></div>
+        <div class="actions"><button class="btn" type="button" id="cancelDelete">Cancel</button><button class="btn solid" type="submit" id="confirmDelete">Permanently delete account</button></div>
+      </form>
+    </dialog>
+  </section>
+
+  <section class="app" id="v-tutor" hidden>
+    <div class="actions" style="margin-bottom:1em"><button class="btn" type="button" id="dBack">Back to tutors</button></div>
+    <div class="glass panel formbox dt" id="dt" style="max-width:48em"></div>
+    <div class="afoot"><span>© 2026 Xhuma · <button type="button" class="tlink" data-go="privacy">Privacy</button> · <button type="button" class="tlink" data-go="terms">Terms</button></span><span>Send an enquiry through Xhuma.</span></div>
+  </section>
+
+  <section class="app" id="v-desk" hidden>
+    <div class="dkhead">
+      <div id="dkAv"></div>
+      <div class="dkmeta">
+        <h2 id="dkName">Your dashboard</h2>
+        <div><span class="pillst" id="dkStatus"></span></div>
+      </div>
+      <div class="actions"><button class="btn" type="button" id="dkView">View public profile</button></div>
+    </div>
+    <div id="dkBanner"></div>
+    <div class="glass panel" id="dkTips" style="margin-top:1em" hidden></div>
+    <div class="stats">
+      <div class="glass stat"><b id="stEnq">0</b><span>Total enquiries</span></div>
+      <div class="glass stat"><b id="stCls">0</b><span>Scheduled classes</span></div>
+      <div class="glass stat"><b id="stStu">0</b><span>Students registered</span></div>
+      <div class="glass stat"><b id="stLive" style="font-size:1.2em;padding-top:.45em">Pending</b><span>Listing status</span></div>
+    </div>
+    <p class="note" id="stNext" style="margin:0"></p>
+    <div class="tabs" role="tablist" id="dkTabs">
+      <button type="button" role="tab" data-tab="enq" aria-selected="true">Enquiries</button>
+      <button type="button" role="tab" data-tab="cls" aria-selected="false">Schedule</button>
+      <button type="button" role="tab" data-tab="stu" aria-selected="false">Students</button>
+      <button type="button" role="tab" data-tab="rev" aria-selected="false">Reviews</button>
+      <button type="button" role="tab" data-tab="acc" aria-selected="false">Account settings</button>
+    </div>
+    <div class="msg" id="mDk" role="status" aria-live="polite"></div>
+
+    <div class="tabp" id="tab-enq">
+      <div class="glass panel" id="webEnq"></div>
+      <form class="glass panel entry" id="fEnq" novalidate>
+        <span class="sechead">Log an enquiry</span>
+        <p class="note" style="margin:0">Learners who contact you outside Xhuma can be noted here too, so everything is in one place.</p>
+        <div class="grid">
+          <div class="field"><label for="eName">Name</label><input type="text" id="eName" maxlength="60"></div>
+          <div class="field"><label for="ePhone">Phone (10 digits)</label><input type="tel" id="ePhone" inputmode="numeric" maxlength="14"></div>
+          <div class="field"><label for="eSub">Interested in</label><input type="text" id="eSub" maxlength="80"></div>
+        </div>
+        <div class="field"><label for="eNote">Note</label><input type="text" id="eNote" maxlength="200"></div>
+        <div class="actions"><button class="btn solid" type="submit">Add enquiry</button></div>
+      </form>
+      <div class="glass panel" id="enqList"></div>
+    </div>
+
+    <div class="tabp" id="tab-cls" hidden>
+      <form class="glass panel entry" id="fCls" novalidate>
+        <span class="sechead">Schedule a class</span>
+        <div class="grid">
+          <div class="field"><label for="cStu">Student</label><input type="text" id="cStu" maxlength="60" list="stuNames" autocomplete="off"><datalist id="stuNames"></datalist></div>
+          <div class="field"><label for="cDate">Date</label><input type="date" id="cDate"></div>
+          <div class="field"><label for="cTime">Time</label><input type="time" id="cTime"></div>
+          <div class="field"><label for="cDur">Length</label><select id="cDur"><option value="30">30 min</option><option value="45">45 min</option><option value="60" selected>1 hour</option><option value="90">1.5 hours</option><option value="120">2 hours</option></select></div>
+          <div class="field"><label for="cMode">Where</label><select id="cMode"><option>In person</option><option>Online</option></select></div>
+        </div>
+        <div class="field"><label for="cNote">Note</label><input type="text" id="cNote" maxlength="120"></div>
+        <div class="actions"><button class="btn solid" type="submit">Add class</button></div>
+      </form>
+      <div class="glass panel" id="clsList"></div>
+    </div>
+
+    <div class="tabp" id="tab-stu" hidden>
+      <form class="glass panel entry" id="fStu" novalidate>
+        <span class="sechead">Add a student</span>
+        <div class="grid">
+          <div class="field"><label for="sName">Name</label><input type="text" id="sName" maxlength="60"></div>
+          <div class="field"><label for="sPhone">Phone (10 digits)</label><input type="tel" id="sPhone" inputmode="numeric" maxlength="14"></div>
+          <div class="field"><label for="sSub">Learning</label><input type="text" id="sSub" maxlength="80"></div>
+        </div>
+        <div class="actions"><button class="btn solid" type="submit">Add student</button></div>
+      </form>
+      <div class="glass panel" id="stuList"></div>
+    </div>
+
+    <div class="tabp" id="tab-rev" hidden>
+      <div class="glass panel" id="revList"></div>
+    </div>
+
+    <div class="tabp" id="tab-acc" hidden>
+      <div class="glass panel entry" id="accProfile"></div>
+      <div class="glass panel entry" id="accPay"></div>
+      <form class="glass panel entry" id="fAcc" novalidate>
+        <span class="sechead">Contact details</span>
+        <div class="grid">
+          <div class="field"><label for="aName">Full name</label><input type="text" id="aName" maxlength="60" autocomplete="name"></div>
+          <div class="field"><label for="aPhone">WhatsApp number</label><input type="tel" id="aPhone" inputmode="numeric" maxlength="14" autocomplete="tel"></div>
+          <div class="field"><label for="aEmail">Email ID</label><input type="email" id="aEmail" maxlength="120" autocomplete="email"></div>
+        </div>
+        <p class="note" style="margin:0">Changes to your details update your public listing straight away.</p>
+        <div class="msg" id="mAcc" role="status" aria-live="polite"></div>
+        <div class="actions"><button class="btn solid" type="submit">Save changes</button></div>
+      </form>
+      <div class="glass panel entry" id="accData">
+        <span class="sechead">Your data</span>
+        <div class="actions"><button class="btn" type="button" id="dlData">Download my data</button><button class="btn danger" type="button" id="delAcc">Delete my profile and data</button></div>
+        <div class="msg" id="mDel" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="app" id="v-privacy" hidden>
+    <div class="doc">
+      <h2>Privacy policy</h2>
+      <p>Last updated: 18 November 2026</p>
+      <h3>Who we are</h3>
+      <p>Xhuma helps learners find tutors. Learners browse for free. Tutors create a profile and pay a one-time registration fee.</p>
+      <h3>What we collect</h3>
+      <ul>
+        <li><b>Learners who only browse:</b> nothing.</li>
+        <li><b>Learners who send a request or review:</b> the name, phone or email, and message you type. We also keep a one-way scrambled form of your network address for a short time, only to stop spam.</li>
+        <li><b>Tutors:</b> email and password (your password is stored only in scrambled form by Supabase and is never visible to us), name, phone, optional photo, qualifications, subject, price, location, availability and description, plus your dashboard notes.</li>
+        <li><b>Payments:</b> we contact you using the phone number or email on your profile and take the registration fee from you directly. We never ask for your UPI PIN or bank login.</li>
+      </ul>
+      <h3>What is public</h3>
+      <p>Once your profile is approved, your name, photo, subject, price, area, description, qualifications and availability are public. Your phone number and email are public only if you leave "Show my phone number and email" ticked. You can untick it at any time in your profile.</p>
+      <h3>How we use it</h3>
+      <p>To list tutors (when you submit your profile, an email-forwarding service sends your profile details, including your phone number and email, to the Xhuma team so we can contact you), pass learner requests to tutors, contact tutors, confirm payments by hand, and remove fake or misleading profiles. We do not sell your data and we show no advertising.</p>
+      <h3>Cookies and tracking</h3>
+      <p>No advertising or tracking cookies and no analytics. Your sign-in is kept in your browser until you sign out.</p>
+      <h3>Where data is stored</h3>
+      <p>In a Supabase database (Postgres) with strict row-level access rules: you can edit only your own profile, and only the Xhuma team can approve and list a profile.</p>
+      <h3>Your choices</h3>
+      <p>You can edit your profile at any time, download your data, or delete your account in Account settings. Deleting removes your profile, requests, reviews and sign-in.</p>
+      <h3>Children</h3>
+      <p>Tutors must be 18 or older. Learners under 18 should use Xhuma with a parent or guardian.</p>
+      <h3>Changes</h3>
+      <p>If this policy changes, the date above will change.</p>
+      <div class="actions" style="margin-top:1.6em"><button class="btn" type="button" data-go="home">Back to home</button></div>
+    </div>
+  </section>
+
+  <section class="app" id="v-terms" hidden>
+    <div class="doc">
+      <h2>Terms and conditions</h2>
+      <p>Last updated: 18 November 2026</p>
+      <h3>What Xhuma is</h3>
+      <p>Xhuma is a listing service. It helps learners find tutors and helps tutors be found. Xhuma is not a party to any arrangement between a learner and a tutor.</p>
+      <h3>For learners</h3>
+      <ul>
+        <li>Using Xhuma is free and needs no sign-up.</li>
+        <li>You can send a tutor a request through Xhuma and agree fees, timings and place with them directly. Xhuma does not handle those payments and takes no commission.</li>
+        <li>Check a tutor's qualifications and meet in a safe place, or have a parent or guardian present for children.</li>
+        <li>Reviews must be honest and about your own experience. We may remove any that are not.</li>
+      </ul>
+      <h3>For tutors</h3>
+      <ul>
+        <li>You must be 18 or older and give true information, including your photo, qualifications and contact details.</li>
+        <li>Registration is a one-time fee of ₹99, paid directly to us. After you submit your profile, the Xhuma team contacts you, takes the payment and approves your profile by hand. It is then listed automatically. Approval can take some time.</li>
+        <li>The fee is for being listed. It is not a promise of any enquiries, students or income.</li>
+        <li>Fake, misleading or offensive profiles and reviews will be removed or suspended.</li>
+      </ul>
+      <h3>Refunds and cancellation</h3>
+      <p>The registration fee is non-refundable once your profile has been listed, except if you were charged more than once or charged without being listed, in which case we will refund the extra or unlisted payment in full. Refunds go back to the original payment method within 5 to 7 working days. A profile removed for breaking these terms is not refunded. You can delete your account at any time; there are no renewals to cancel.</p>
+      <h3>Responsibility</h3>
+      <p>Xhuma does not verify every claim a tutor makes and is not responsible for the quality of teaching, for what happens between a learner and a tutor, or for money paid between them. The service is provided as it is, and may change or stop at any time.</p>
+      <h3>Privacy</h3>
+      <p>How we handle your details is explained in the <button type="button" class="tlink" data-go="privacy">privacy policy</button>.</p>
+      <h3>Contact us</h3>
+      <p id="contactP">For payment or account problems, use the Report button on any profile or write to us at the address on this page.</p>
+      <h3>Law</h3>
+      <p>These terms are governed by the laws of India.</p>
+      <div class="actions" style="margin-top:1.6em"><button class="btn" type="button" data-go="home">Back to home</button></div>
+    </div>
+  </section>
+
+  <section class="app nf" id="v-404" hidden>
+    <h2>Page not found</h2>
+    <p class="sub">That page does not exist or has moved.</p>
+    <div class="actions"><button class="btn solid" type="button" data-go="home">Go to home</button><button class="btn" type="button" data-go="learn">Find a tutor</button></div>
+  </section>
+
+</div>
+
+    <dialog class="glass panel formbox" id="recoverDialog" aria-labelledby="recoverTitle">
+  <form id="recoverForm" method="dialog">
+    <h2 id="recoverTitle">Choose a new password</h2>
+    <div class="field"><label for="recoverPassword">New password (at least 12 characters)</label><input type="password" id="recoverPassword" autocomplete="new-password" minlength="12" required></div>
+    <div class="msg" id="recoverStatus" role="status"></div>
+    <div class="actions"><button class="btn" type="button" id="cancelRecover">Cancel</button><button class="btn solid" type="submit" id="confirmRecover">Save password</button></div>
+  </form>
+</dialog>
+<noscript><p style="position:relative;z-index:30;padding:2em;color:#16253B"><b>Xhuma</b> connects learners with tutors across every field of learning, in person or online. It is free for learners. Please turn on JavaScript to browse tutors.</p></noscript>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body></html>
