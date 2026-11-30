@@ -324,3 +324,19 @@ input[type=range],.check input{accent-color:var(--accent)}
 .authtabs button{white-space:nowrap;padding:.65em .4em}
 
 dialog:not([open]){display:none!important}
+
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.findbar{display:flex;gap:.6em;align-items:center;position:sticky;top:0;z-index:6;padding:.6em 0;background:linear-gradient(#F6FAFF 70%,rgba(246,250,255,0))}
+.searchbox{flex:1;min-width:0}
+.searchbox input{width:100%}
+.fbtn{display:inline-flex;align-items:center;gap:.45em;height:2.9em;padding:0 1.1em;border-radius:9999px;border:1px solid var(--glass-border);background:#fff;color:var(--heading);font:inherit;font-weight:500;cursor:pointer;white-space:nowrap}
+.fbtn[aria-expanded="true"]{border-color:var(--accent);color:var(--accent)}
+.fbtn b{min-width:1.5em;height:1.5em;line-height:1.5em;text-align:center;border-radius:9999px;background:var(--accent);color:#fff;font-size:.8em}
+.filterpanel{margin:.3em 0 .8em}
+.filterpanel[hidden]{display:none}
+.factions{display:flex;justify-content:space-between;align-items:center;gap:1em}
+.rhead select{width:auto;max-width:58%;margin-left:auto;padding:.4em 2em .4em .8em;font-size:.9em;border-radius:9999px}
+.rhead{margin-top:.8em}
+@media (max-width:600px){.findbar{padding:.5em 0}.fbtn span{display:inline}.sub{margin-bottom:.6em}}
+.searchbox input{height:2.9em;padding:0 1.1em;border-radius:9999px;border:1px solid var(--glass-border);background:#fff;color:var(--heading);font:inherit;-webkit-appearance:none;appearance:none;box-sizing:border-box}
+.searchbox input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.15)}

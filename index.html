@@ -71,25 +71,29 @@
 
   <section class="app" id="v-learn" hidden>
     <h2>Find a tutor</h2>
-    <p class="sub">No sign-up needed. Narrow it down by what you want to learn, where, how much you can spend and when you are free.</p>
-    <div class="glass panel">
+    <p class="sub">No sign-up needed. Search, then contact tutors for free.</p>
+    <div class="findbar">
+      <div class="searchbox"><label class="vh" for="q">Skill or subject</label><input type="search" id="q" placeholder="Guitar, maths, baking" autocomplete="off"></div>
+      <button type="button" class="fbtn" id="filterBtn" aria-expanded="false" aria-controls="filterPanel"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>Filters</span><b id="fBadge" hidden>0</b></button>
+    </div>
+    <div class="glass panel filterpanel" id="filterPanel" hidden>
       <div class="grid">
-        <div class="field"><label for="q">Skill or subject</label><input type="text" id="q" placeholder="Guitar, Class 10 maths, baking" autocomplete="off"></div>
         <div class="field"><label for="loc">Location</label><input type="text" id="loc" placeholder="Area or city" autocomplete="off"></div>
         <div class="field"><label for="cat">Category</label><select id="cat"></select></div>
         <div class="field"><label for="mode">Where it happens</label><select id="mode"><option value="">In person or online</option><option>In person</option><option>Online</option></select></div>
         <div class="field"><label for="unitF">Price type</label><select id="unitF"><option value="">Any</option><option value="hour">Per hour</option><option value="session">Per session</option><option value="month">Per month</option></select></div>
         <div class="field"><label for="rate">Budget: <span id="rateOut">pick a price type first</span></label><input type="range" id="rate" min="100" max="20000" step="50" value="20000" disabled></div>
-        <div class="field"><label for="sort">Sort by</label><select id="sort"><option value="best">Best match</option><option value="low">Price, low to high</option><option value="exp">Most experience</option><option value="rate">Top rated</option></select></div>
+        <div class="field"><label for="minYears">Minimum experience (years)</label><input id="minYears" type="number" min="0" max="60" value="0"></div>
+        <div class="field"><label for="findQual">Qualification</label><select id="findQual"><option value="">Any qualification</option></select></div>
       </div>
-      <div class="grid"><div class="field"><label for="minYears">Minimum experience (years)</label><input id="minYears" type="number" min="0" max="60" value="0"></div><div class="field"><label for="findQual">Qualification</label><select id="findQual"><option value="">Any qualification</option></select></div></div>
       <div class="avail">
         <div><span class="lab">Day</span><div class="chips" id="dayChips"></div></div>
         <div><span class="lab">Time</span><div class="chips" id="bandChips"></div></div>
         <label class="check"><input type="checkbox" id="fullOnly"> Full-time tutors only</label>
       </div>
+      <div class="factions"><button type="button" class="tlink" id="clearF">Clear all</button><button type="button" class="btn solid" id="applyF">Show tutors</button></div>
     </div>
-    <div class="rhead"><strong id="count">Tutors</strong><span class="note" id="status"></span></div>
+    <div class="rhead"><strong id="count">Tutors</strong><span class="note" id="status"></span><select id="sort" aria-label="Sort by"><option value="best">Best match</option><option value="low">Price, low to high</option><option value="exp">Most experience</option><option value="rate">Top rated</option></select></div>
     <div class="glass list" id="list"></div>
     <div class="afoot"><span>© 2026 Xhuma · <button type="button" class="tlink" data-go="privacy">Privacy</button> · <button type="button" class="tlink" data-go="terms">Terms</button></span></div>
   </section>
