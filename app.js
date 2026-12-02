@@ -514,7 +514,8 @@
   };
   function authError(e,fallback){
     var m=String((e&&e.message)||'').toLowerCase(),c=String((e&&e.code)||'').toLowerCase();
-    if(m.indexOf('not confirmed')>-1||c==='email_not_confirmed')return 'Please open the verification link we emailed you first, then sign in. You can ask for a new link below.';
+    if(m.indexOf('not confirmed')>-1||c==='email_not_confirmed')return 'Your email is not verified yet. Type the 6-digit code we emailed you, or tap Resend code.';
+    if(c==='otp_expired'||m.indexOf('expired')>-1||m.indexOf('token')>-1)return 'That code is not right or has expired. Check it, or tap Resend code for a new one.';
     if(c.indexOf('rate_limit')>-1||m.indexOf('rate limit')>-1||(e&&e.status===429))return 'Too many attempts. Please wait a few minutes and try again.';
     if(c==='invalid_credentials'||m.indexOf('invalid login')>-1)return 'Email or password is not correct, or you have not created an account yet. New here? Tap "Create account" above.';
     if(c==='provider_disabled'||m.indexOf('not enabled')>-1||m.indexOf('unsupported provider')>-1)return 'Google sign-in is not switched on yet. Please use your email and password for now.';
@@ -523,7 +524,7 @@
   async function authAction(button,action,error){
     if(!sb||button.disabled)return;
     button.disabled=true;
-    try{await action();}catch(e){msg('m1',authError(e,error),true);if(String((e&&e.message)||'').toLowerCase().indexOf('not confirmed')>-1)$('verifyActions').hidden=false;}
+    try{await action();}catch(e){msg('m1',authError(e,error),true);if(String((e&&e.message)||'').toLowerCase().indexOf('not confirmed')>-1)showOtp(pendingEmail||$('email').value.trim());}
     finally{button.disabled=false;}
   }
   $('s1').addEventListener('submit',function(e){
@@ -542,8 +543,8 @@
           msg('m1','An account with this email may already exist. Try signing in, or reset your password.',true);return;
         }
         if(!r.data||!r.data.session){
-          msg('m1','Almost done. We emailed you a verification link. Open it, then come back here and sign in.');
-          $('verifyActions').hidden=false;
+          msg('m1','We emailed a 6-digit code to '+email+'. Type it below to finish. Check Spam if you cannot see it.');
+          showOtp(email);
         }
       }else{
         var r2=await sb.auth.signInWithPassword({email:email,password:password});
@@ -559,13 +560,33 @@
       msg('m1','If an account exists for that email, you will receive a password reset link. Open it in this same browser.');
     },'Could not request a reset. Please try again.');
   };
+  function otpEmail(){return $('email').value.trim()||pendingEmail||(curUser&&curUser.email)||'';}
+  function showOtp(em){
+    if(em)pendingEmail=em;
+    $('otpTo').textContent=otpEmail();$('verifyActions').hidden=false;$('otp').value='';
+    try{$('otp').focus();}catch(e){}
+  }
+  $('otp').addEventListener('input',function(){
+    this.value=this.value.replace(/\D/g,'').slice(0,6);
+    if(this.value.length===6)$('otpGo').click();
+  });
+  $('otpGo').onclick=function(){
+    var code=$('otp').value.replace(/\D/g,''),em=otpEmail();
+    if(code.length!==6){msg('m1','Type the 6-digit code from the email.',true);return;}
+    if(!em||!EMAIL_RE.test(em)){msg('m1','Type your email address above first.',true);return;}
+    authAction(this,async function(){
+      var r=await sb.auth.verifyOtp({email:em,token:code,type:'signup'});
+      if(r.error)throw r.error;
+      $('otp').value='';msg('m1','Verified. Signing you in\u2026');
+    },'That code is not right or has expired. Check it, or tap Resend code for a new one.');
+  };
   $('verifySend').onclick=function(){
-    var em=($('email').value.trim()||pendingEmail);
+    var em=otpEmail();
     if(!em||!EMAIL_RE.test(em)){msg('m1','Type your email address above first.',true);return;}
     authAction(this,async function(){
       var r=await sb.auth.resend({type:'signup',email:em,options:{emailRedirectTo:location.origin+'/'}});
       if(r.error)throw r.error;
-      msg('m1','Check your inbox for the verification link.');
+      msg('m1','We sent a new code to '+em+'. Use the newest one.');
     },'Could not send a verification email. Please try again later.');
   };
   $('signOut').onclick=async function(){
@@ -608,7 +629,8 @@
     var id=uid,session=generation,btn=$('pub');if(btn.disabled)return;
     if(own&&own.data().status==='suspended'){msg('m2','This profile is suspended. Please contact support.',true);return;}
     var name=$('fName').value.trim(),phone=$('fPhone').value.trim(),email=$('fEmail').value.trim();
-    if(!name||!/^[0-9]{10}$/.test(phone)){msg('m2','Enter your full name and a 10-digit WhatsApp number.',true);return;}
+    if(!name){msg('m2','Enter your full name.',true);return;}
+    if(!/^[6-9][0-9]{9}$/.test(phone)){msg('m2','A phone number is required. Enter a valid 10-digit mobile number (it starts with 6, 7, 8 or 9).',true);return;}
     if(email&&!EMAIL_RE.test(email)){msg('m2','Enter a valid contact email.',true);return;}
     account={name:name,phone:phone,email:email};
     var skill=$('fSkill').value.trim(),full=$('fFull').checked,slots=sel(picked),rate=Number($('fRate').value),years=Number($('fYears').value)||0;
@@ -971,7 +993,7 @@
     e.preventDefault();
     var name=$('aName').value.trim(),phone=ph10($('aPhone').value),email=$('aEmail').value.trim();
     if(!name){msg('mAcc','Enter your full name.',true);return;}
-    if(phone.length!==10){msg('mAcc','Enter a 10-digit number.',true);return;}
+    if(!/^[6-9][0-9]{9}$/.test(phone)){msg('mAcc','Enter a valid 10-digit mobile number (it starts with 6, 7, 8 or 9).',true);return;}
     if(email&&!EMAIL_RE.test(email)){msg('mAcc','Enter a valid email ID.',true);return;}
     if(!(sb&&uid&&me)){msg('mAcc','Saving needs a signed-in account.',true);return;}
     try{
@@ -1032,6 +1054,17 @@
       return !!(r.ok&&j.success);
     }catch(e){return false;}finally{clearTimeout(tm);}
   }
+  var welcoming=false,welcomeTried={};
+  /* Asks the server to email the tutor a confirmation. The server checks who is asking and sends only to their own verified address, once. */
+  function maybeWelcome(){
+    if(welcoming||!own||!own.exists||!uid||!sb||!sb.functions)return;
+    var d=own.data();
+    if(d.requested!==true||d.welcomed===true||welcomeTried[uid])return;
+    var session=generation;welcoming=true;welcomeTried[uid]=true;
+    Promise.resolve(sb.functions.invoke('welcome-email')).then(function(r){
+      if(r&&!r.error&&session===generation)return pollOwn(session,true);
+    }).catch(function(){}).then(function(){welcoming=false;});
+  }
   function maybeNotify(){
     if(notifying||!own||!own.exists||!uid)return;
     var d=own.data();
@@ -1042,12 +1075,12 @@
     }).catch(function(){});
   }
   var PUBLIC_COLS='id,name,skill,cat,mode,rate,rate_unit,years,area,bio,photo,qual,qinfo,full_time,slots,show_contact,paid,created_at';
-  var TUTOR_COLS='id,name,skill,cat,mode,rate,rate_unit,years,area,bio,photo,qual,qinfo,full_time,slots,show_contact,requested,notified,paid,created_at';
+  var TUTOR_COLS='id,name,skill,cat,mode,rate,rate_unit,years,area,bio,photo,qual,qinfo,full_time,slots,show_contact,requested,notified,welcomed,paid,created_at';
   function snapOf(o,id){return {exists:true,id:id,data:function(){return o;}};}
   function tutorFromRow(r){
     r=r||{};
     return {name:r.name,skill:r.skill,cat:r.cat,mode:r.mode,rate:r.rate,rateUnit:r.rate_unit,years:r.years,area:r.area,bio:r.bio,photo:r.photo,qual:r.qual,qinfo:r.qinfo,
-      fullTime:r.full_time===true,slots:r.slots,showContact:r.show_contact!==false,requested:r.requested===true,notified:r.notified===true,paid:r.paid===true,
+      fullTime:r.full_time===true,slots:r.slots,showContact:r.show_contact!==false,requested:r.requested===true,notified:r.notified===true,welcomed:r.welcomed===true,paid:r.paid===true,
       created:r.created_at?(Date.parse(r.created_at)||0):0};
   }
   function enqRow(r){
@@ -1104,7 +1137,7 @@
       var sig=JSON.stringify([r[0].data,r[1].data,r[2].data,r[3].data]);
       if(sig===ownSig&&!force)return;
       applyOwn(r,id,false);
-      maybeNotify();
+      maybeNotify();maybeWelcome();
       if(payDlg.hasAttribute('open')){if(isPaid())showStatus();}else if(!$('s4').hidden)paintStatus();
       refreshListings();
     }catch(e){}
@@ -1131,10 +1164,10 @@
     if(!current&&location.hash==='#account')show('home');
     if(!current&&initialHash==='teach'){show('teach');initialHash='';}
     $('authFields').hidden=!!current;
-    $('verifyActions').hidden=!current||current.emailVerified;
+    $('verifyActions').hidden=!current||current.emailVerified;if(current&&!current.emailVerified)$('otpTo').textContent=current.email;
     refreshListings();
     if(!current)return;
-    if(!current.emailVerified){msg('m1','Verify your email to continue. We sent you a link.');return;}
+    if(!current.emailVerified){msg('m1','Verify your email to continue. Type the 6-digit code we emailed you.');showOtp(current.email);return;}
     var id=current.uid;
     try{
       var r=await fetchOwn(id,true);
@@ -1143,7 +1176,7 @@
       applyOwn(r,id,true);
       if(own){prefill(norm(Object.assign({},own.data(),ownContact||{}),id,false));}
       setStep(2);
-      updateProgress();refreshListings();maybeNotify();
+      updateProgress();refreshListings();maybeNotify();maybeWelcome();
       if(initialHash==='teach'){show(me?'desk':'teach');}
       initialHash='';
       timers.push(setInterval(function(){pollOwn(session,false);},15000));
