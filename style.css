@@ -344,3 +344,11 @@ dialog:not([open]){display:none!important}
 .otp{display:grid;gap:.9em;margin-top:1em;padding-top:1em;border-top:1px solid var(--glass-border)}
 .otp .note{margin:0;color:#46597A;font-size:.92em}
 #otp{font-size:1.5em;letter-spacing:.35em;text-align:center;font-variant-numeric:tabular-nums}
+
+.vtag{border-color:#16a34a;color:#15803d;background:#f0fdf4;font-weight:600}
+.vnote{color:#15803d}
+.note.err{color:#b91c1c}
+
+.stag{border-color:#2563eb;color:#1d4ed8;background:#eff6ff;font-weight:600}
+#boostDays{max-width:15rem}
+.vtag,.stag{white-space:nowrap}

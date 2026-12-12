@@ -90,7 +90,11 @@
 
   /* ---------- data ---------- */
   var SUPPORT_EMAIL='';
-  var FEE=99;
+  /* Prices shown on the site. Change them here; the same numbers are used everywhere on the page. */
+  var PRICES={quarter:199,year:599,founding:99,verify:199,boostDay:19};
+  function planText(p){return p==='year'?inr(PRICES.year)+' for 12 months':p==='founding'?'Founding tutor: '+inr(PRICES.founding)+' one time, no renewals':inr(PRICES.quarter)+' for 3 months';}
+  var spons={};
+  function inr(n){return '\u20b9'+Number(n).toLocaleString('en-IN');}
   /* Free email alert to the Xhuma inbox: paste the access key web3forms.com emails you. Leave empty to switch the alert off. */
   var CFG=window.XHUMA||{};
   var WEB3FORMS_KEY=String(CFG.WEB3FORMS_KEY||'');
@@ -127,14 +131,14 @@
       slots:(Array.isArray(o.slots)?o.slots:[]).filter(function(s){return VALID[s];}),
       created:Number(o.created)||0,
       photo:(typeof o.photo==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(o.photo)&&o.photo.length<90000)?o.photo:'',
-      email:(typeof o.email==='string'&&EMAIL_RE.test(o.email.trim()))?o.email.trim().slice(0,120):'',qual:QUALS.indexOf(o.qual)>-1?o.qual:'',qinfo:str(o.qinfo,100),ratingAvg:clamp(Number(o.ratingAvg)||0,0,5),ratingCount:clamp(Number(o.ratingCount)||0,0,1000000),showContact:o.showContact!==false};
+      email:(typeof o.email==='string'&&EMAIL_RE.test(o.email.trim()))?o.email.trim().slice(0,120):'',qual:QUALS.indexOf(o.qual)>-1?o.qual:'',qinfo:str(o.qinfo,100),ratingAvg:clamp(Number(o.ratingAvg)||0,0,5),ratingCount:clamp(Number(o.ratingCount)||0,0,1000000),showContact:false,verified:o.verified===true&&Number(o.verifiedUntil)>Date.now(),boostFrom:Number(o.boostFrom)||0,boostUntil:Number(o.boostUntil)||0};
   }
   var me=null;
   var remote=[],sb=null,curUser=null,uid=null,listed=[],own=null,timers=[],generation=0,ownSig='',listSig='',started=false,pendingEmail='';
   var approved={},reviewRows=[],ownContact=null,rstat=Object.create(null),notifying=false;
   var UNITS={hour:'hour',session:'session',month:'month'};
   function priceText(rate,unit){return '\u20b9'+rate+' / '+(UNITS[unit]||'hour');}
-  var f={q:'',loc:'',cat:'',mode:'',max:20000,unit:'',days:{},bands:{},full:false,sort:'best'};
+  var f={q:'',loc:'',cat:'',mode:'',max:20000,unit:'',days:{},bands:{},full:false,ver:false,sort:'best'};
   var account={name:'',phone:'',email:''},picked={};
   var $=function(id){return document.getElementById(id);};
   function el(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;}
@@ -190,6 +194,7 @@
   $('mode').addEventListener('change',function(e){f.mode=e.target.value;render();});
   $('sort').addEventListener('change',function(e){f.sort=e.target.value;render();});
   $('fullOnly').addEventListener('change',function(e){f.full=e.target.checked;render();});
+  $('verOnly').addEventListener('change',function(e){f.ver=e.target.checked;render();});
   function rateLabel(){$('rateOut').textContent=!f.unit?'pick a price type first':(f.max>=20000?'any':'up to \u20b9'+f.max+' per '+f.unit);}
   $('unitF').addEventListener('change',function(e){f.unit=e.target.value;$('rate').disabled=!f.unit;rateLabel();render();});
   $('rate').addEventListener('input',function(e){f.max=Number(e.target.value);rateLabel();render();});
@@ -198,10 +203,10 @@
   $('filterBtn').addEventListener('click',function(){setFilters($('filterPanel').hidden);});
   $('applyF').addEventListener('click',function(){setFilters(false);var l=$('count');if(l.scrollIntoView)l.scrollIntoView({behavior:'smooth',block:'start'});});
   $('clearF').addEventListener('click',function(){
-    f.loc='';f.cat='';f.mode='';f.unit='';f.max=20000;f.full=false;
+    f.loc='';f.cat='';f.mode='';f.unit='';f.max=20000;f.full=false;f.ver=false;
     Object.keys(f.days).forEach(function(k){f.days[k]=false;});Object.keys(f.bands).forEach(function(k){f.bands[k]=false;});
     ['loc','cat','mode','unitF','findQual'].forEach(function(id){$(id).value='';});
-    $('minYears').value='0';$('rate').value='20000';$('rate').disabled=true;$('fullOnly').checked=false;rateLabel();
+    $('minYears').value='0';$('rate').value='20000';$('rate').disabled=true;$('fullOnly').checked=false;$('verOnly').checked=false;rateLabel();
     document.querySelectorAll('#dayChips .chip,#bandChips .chip').forEach(function(c){c.setAttribute('aria-pressed','false');});
     render();
   });
@@ -216,6 +221,7 @@
     if(f.q&&(t.skill+' '+t.cat+' '+t.name).toLowerCase().indexOf(f.q)<0)return false;
     if(f.loc&&t.mode!=='Online'&&t.area.toLowerCase().indexOf(f.loc)<0)return false;
     if(f.full&&!t.fullTime)return false;
+    if(f.ver&&!t.verified)return false;
     var ds=sel(f.days),bs=sel(f.bands);
     if((ds.length||bs.length)&&!t.fullTime){
       var ok=t.slots.some(function(s){var p=s.split('-');return (!ds.length||ds.indexOf(p[0])>-1)&&(!bs.length||bs.indexOf(p[1])>-1);});
@@ -246,6 +252,8 @@
   function tsDay(x){return Number(x)?new Date(Number(x)).toLocaleDateString('en-IN',{day:'numeric',month:'short'}):'';}
   function tags(t){
     var c=el('span','cat');
+    if(spons[t.id])c.appendChild(el('span','tag stag','Sponsored'));
+    if(t.verified)c.appendChild(el('span','tag vtag','\u2713 Verified'));
     if(t.ratingCount>=3&&t.ratingAvg>=4.5)c.appendChild(el('span','tag','Top rated'));
     return c;
   }
@@ -288,6 +296,7 @@
   function cleanContact(v){var x=ct(v,120);if(VISITOR_EMAIL.test(x))return x;var d=x.replace(/\D/g,'');d=d.length>=10?d.slice(-10):'';return /^[6-9][0-9]{9}$/.test(d)?d:'';}
   function openTutor(t){
     cur=t;var box=$('dt');box.replaceChildren();
+    if(sb&&t.id!==uid&&/^[0-9a-f-]{36}$/i.test(t.id)){var vk='xv'+t.id,seen=false;try{seen=sessionStorage.getItem(vk)==='1';sessionStorage.setItem(vk,'1');}catch(e){}if(!seen){try{Promise.resolve(sb.rpc('record_view',{p_tutor:t.id})).catch(function(){});}catch(e2){}}}
     if(revUnsub){revUnsub();revUnsub=null;}
     var hd=el('div','dthead');hd.appendChild(avatar(t.photo,t.name,true));
     var hm=el('div');hm.style.minWidth='0';
@@ -296,6 +305,10 @@
     hm.appendChild(el('div','note',ratingLine(t)));
     var tg=tags(t);if(tg.children.length)hm.appendChild(tg);
     hd.appendChild(hm);box.appendChild(hd);
+    var sh=el('div','actions'),shb=el('button','btn','Share this profile');shb.type='button';
+    shb.addEventListener('click',function(){var url=location.origin+'/#tutor/'+t.id;var done=function(m){shb.textContent=m;setTimeout(function(){shb.textContent='Share this profile';},1800);};
+      if(navigator.share){navigator.share({title:(t.name||'Tutor')+' on Xhuma',url:url}).catch(function(){});}else{try{navigator.clipboard.writeText(url).then(function(){done('Link copied');},function(){done('Copy: '+url);});}catch(e){done('Copy: '+url);}}});
+    sh.appendChild(shb);box.appendChild(sh);
     if(t.bio)box.appendChild(el('p','bio',t.bio));
     var g=el('div','dgrid');
     g.appendChild(kv('Category',t.cat));
@@ -306,7 +319,7 @@
     g.appendChild(kv('Availability',availability(t)));
     box.appendChild(g);
     var ca=el('div','actions');box.appendChild(ca);
-    if(t.showContact!==false&&sb){
+    if(sb&&uid&&t.id===uid){
       sb.rpc('get_contact',{p_tutor:t.id}).then(function(r){
         var c=(r&&r.data&&r.data[0])||null;
         if(cur!==t||!c)return;
@@ -319,6 +332,7 @@
         if(em){var m=el('a','btn sm','Email');m.href='mailto:'+em;ca.appendChild(m);}
       }).catch(function(){});
     }
+    if(t.verified)box.appendChild(el('p','note vnote','\u2713 Verified by Xhuma: ID and qualification checked by our team.'));
     box.appendChild(enquiryForm(t));
     var rb=el('div','revbox');box.appendChild(rb);
     box.appendChild(reviewForm(t));
@@ -349,12 +363,14 @@
       var r=await sb.rpc(fn,args);
       if(r.error){status.textContent=friendly(r.error,'Could not send. Please try again in a moment.');return;}
       form.reset();status.textContent=okText;
+      if(kind==='enquiry'&&r.data&&sb.functions){try{Promise.resolve(sb.functions.invoke('notify-enquiry',{body:{id:r.data}})).catch(function(){});}catch(e2){}}
     }catch(e){status.textContent='Could not send. Please try again in a moment.';}
     finally{btn.disabled=false;}
   }
   function enquiryForm(t){
     var f=el('form','entry');f.noValidate=true;f.setAttribute('aria-label','Request a class');
     f.appendChild(el('span','sechead','Request a class'));
+    f.appendChild(el('p','note','Tutor contact details are private. Send a request and the tutor will contact you directly.'));
     var nm=inp('text',60),ct=inp('text',120,'10-digit mobile or email'),sb=inp('text',80),pf=inp('text',80,'e.g. weekday evenings'),ms=document.createElement('textarea');
     ms.maxLength=500;ms.placeholder='What would you like to learn, and your level?';sb.defaultValue=t.skill;sb.value=t.skill;
     var g=el('div','grid');g.append(fld('Your name',nm),fld('Phone or email',ct),fld('Subject',sb),fld('Preferred days and time',pf));
@@ -365,7 +381,7 @@
       if(nm.value.trim().length<2){st.textContent='Enter your name.';return;}
       if(!ct.value.trim()){st.textContent='Enter a phone number or email so the tutor can reach you.';return;}
       if(ms.value.trim().length<3){st.textContent='Write a short message.';return;}
-      sendVisitor('enquiry',t,{name:nm.value,contact:ct.value,subject:sb.value,preferred:pf.value,message:ms.value,website:f.elements.website.value},f,b,st,'Sent. The tutor will contact you using the details you gave.');
+      sendVisitor('enquiry',t,{name:nm.value,contact:ct.value,subject:sb.value,preferred:pf.value,message:ms.value,website:f.elements.website.value},f,b,st,'Sent. The tutor has been told and will contact you using the details you gave.');
     });
     return f;
   }
@@ -419,13 +435,15 @@
   function render(){
     var real=remote.sort(function(a,b){return b.created-a.created;});
     var list=real.filter(vis).filter(match);
+    spons={};real.filter(function(t){return t.boostUntil>Date.now();}).sort(function(a,b){return a.boostFrom-b.boostFrom;}).slice(0,3).forEach(function(t){spons[t.id]=true;});
+    if(f.sort==='best')list.sort(function(a,b){var sa=spons[a.id]?1:0,sc=spons[b.id]?1:0;if(sa!==sc)return sc-sa;if(sa&&sc)return a.boostFrom-b.boostFrom;return (b.verified?1:0)-(a.verified?1:0);});
     if(f.sort==='low')list.sort(function(a,b){var o={hour:0,session:1,month:2};return (o[a.rateUnit]-o[b.rateUnit])||(a.rate-b.rate);});
     if(f.sort==='exp')list.sort(function(a,b){return b.years-a.years;});
     if(f.sort==='rate')list.sort(function(a,b){return (b.ratingAvg*Math.min(b.ratingCount,5))-(a.ratingAvg*Math.min(a.ratingCount,5));});
     var box=$('list');box.replaceChildren();
     list.forEach(function(t){box.appendChild(row(t));});
     $('count').textContent=list.length+(list.length===1?' tutor':' tutors');
-    var n=(f.loc?1:0)+(f.cat?1:0)+(f.mode?1:0)+(f.unit?1:0)+((f.unit&&f.max<20000)?1:0)+(Number($('minYears').value)>0?1:0)+($('findQual').value?1:0)+Object.keys(f.days).filter(function(k){return f.days[k];}).length+Object.keys(f.bands).filter(function(k){return f.bands[k];}).length+(f.full?1:0);
+    var n=(f.loc?1:0)+(f.cat?1:0)+(f.mode?1:0)+(f.unit?1:0)+((f.unit&&f.max<20000)?1:0)+(Number($('minYears').value)>0?1:0)+($('findQual').value?1:0)+Object.keys(f.days).filter(function(k){return f.days[k];}).length+Object.keys(f.bands).filter(function(k){return f.bands[k];}).length+(f.full?1:0)+(f.ver?1:0);
     $('fBadge').textContent=n;$('fBadge').hidden=!n;
     if(!list.length)box.appendChild(el('div','empty',real.some(vis)?'No tutors match these filters. Try adjusting your search.':'No tutor profiles are available yet.'));
   }
@@ -613,7 +631,10 @@
   });
   $('edit').addEventListener('click',function(){setStep(2);});
 
-  function isPaid(){return !!(own&&own.exists&&own.data().paid);}
+  function isPaid(){if(!(own&&own.exists))return false;var d=own.data();return !!(d.paid&&d.paidUntil>Date.now());}
+  function isExpired(){if(!(own&&own.exists))return false;var d=own.data();return !!(d.paid&&d.paidUntil>0&&d.paidUntil<=Date.now());}
+  function daysLeft(){var d=own&&own.exists?own.data():null;return d&&d.paidUntil?Math.ceil((d.paidUntil-Date.now())/864e5):0;}
+  function dayText(ms){return ms?new Date(ms).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'';}
   function isPending(){return !!(own&&own.exists&&!own.data().paid&&own.data().requested===true);}
   function pubLabel(){$('pub').textContent=isPaid()?'Save changes':'Save and continue';}
   var progress=el('p','note');progress.setAttribute('role','status');$('s2').prepend(progress);
@@ -641,10 +662,10 @@
     if(!$('fArea').value.trim()||!$('fBio').value.trim()){msg('m2','Add your teaching area and a short description.',true);return;}
     if(!(years>=0&&years<=60)){msg('m2','Years of experience must be between 0 and 60.',true);return;}
     if(!full&&!slots.length){msg('m2','Pick your available times, or choose full-time.',true);return;}
-    var doc={name:name,phone:phone,email:email,skill:skill,cat:$('fCat').value,mode:$('fMode').value,rate:rate,rate_unit:$('fUnit').value,
+    var doc={name:name,phone:phone,email:email,skill:skill,cat:$('fCat').value,mode:$('fMode').value,rate:rate,rate_unit:$('fUnit').value,ref:$('fRef').disabled?'':$('fRef').value.trim(),
       years:years,area:$('fArea').value.trim(),bio:$('fBio').value.trim(),
       qual:$('fQual').value,qinfo:$('fQinfo').value.trim(),
-      full_time:full,slots:full?[]:slots,show_contact:$('fShow').checked,photo:photoData||''};
+      full_time:full,slots:full?[]:slots,photo:photoData||''};
     btn.disabled=true;
     try{
       var sv=await sb.rpc('save_profile',{p:doc});
@@ -688,10 +709,10 @@
   });
   function prefill(t){
     $('fName').value=t.name;$('fPhone').value=t.phone;account={name:t.name,phone:t.phone,email:t.email||''};$('fEmail').value=t.email||'';
-    $('fSkill').value=t.skill;$('fCat').value=t.cat;$('fMode').value=t.mode;$('fRate').value=t.rate;$('fUnit').value=UNITS[t.rateUnit]?t.rateUnit:'hour';
+    $('fSkill').value=t.skill;$('fCat').value=t.cat;$('fMode').value=t.mode;$('fRate').value=t.rate;$('fUnit').value=UNITS[t.rateUnit]?t.rateUnit:'hour';$('fRef').value=t.referredBy||'';$('fRef').disabled=!!t.referredBy;
     $('fYears').value=t.years||'';$('fArea').value=t.area;$('fBio').value=t.bio;
     $('fQual').value=t.qual||'';$('fQinfo').value=t.qinfo||'';setPhoto(t.photo||'');
-    $('fShow').checked=t.showContact!==false;$('fFull').checked=t.fullTime;$('pick').classList.toggle('off',t.fullTime);
+    $('fFull').checked=t.fullTime;$('pick').classList.toggle('off',t.fullTime);
     picked={};t.slots.forEach(function(s){picked[s]=true;});
     Array.prototype.forEach.call($('pick').querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',String(!!picked[b.dataset.slot]));});
     Soft.set($('tTitle'),'Edit your profile');
@@ -703,9 +724,11 @@
   function openPay(){try{if(!payDlg.hasAttribute('open')){if(payDlg.showModal)payDlg.showModal();else payDlg.setAttribute('open','');}}catch(e){}}
   function closePay(){try{if(payDlg.hasAttribute('open')){if(payDlg.close)payDlg.close();else payDlg.removeAttribute('open');}}catch(e){}}
   function showPay(){
+    $('feeMain').textContent=inr(PRICES.quarter)+' for 3 months';
+    $('feeNote').textContent='or '+inr(PRICES.year)+' for 12 months. Founding offer: the first 25 tutors pay '+inr(PRICES.founding)+' once, with no renewals. We will confirm which applies to you.';
     var b=$('payBox');b.replaceChildren();
     var ul=el('ul','perk');
-    ['Your profile goes online for everyone once it is approved','We contact you on the phone number or email you gave, and take the registration fee then','Learners contact you directly. Xhuma takes no commission'].forEach(function(x){ul.appendChild(el('li',null,'\u2713  '+x));});
+    ['Your profile goes online for everyone once it is approved','We contact you on the phone number or email you gave, and take the listing fee then','Learners send you a request through Xhuma and we email it to you straight away'].forEach(function(x){ul.appendChild(el('li',null,'\u2713  '+x));});
     b.appendChild(ul);
     b.appendChild(el('p','note','Approval can take some time. Xhuma cannot promise any enquiries or students.'));
     $('payGo').disabled=!sb||claiming;
@@ -770,6 +793,7 @@
     var d=own&&own.exists?own.data():null;
     if(!d)return ['Not started',false];
     if(d.status==='suspended')return ['Suspended',false];
+    if(d.paid&&d.paidUntil>0&&d.paidUntil<=Date.now())return ['Renewal due',false];
     if(d.paid&&approved[uid])return ['Live',true];
     if(d.paid)return ['Going live',false];
     if(d.requested===true)return ['Approval in progress',false];
@@ -824,7 +848,13 @@
     Soft.set($('dkName'),me.name||'Your dashboard');
     var ps=$('dkStatus');ps.textContent=st[0];ps.className='pillst'+(st[1]?' ok':'');
     var bn=$('dkBanner');bn.replaceChildren();
-    if(!isPaid()&&(!own||own.data().status!=='suspended')){
+    if(isExpired()){
+      var be=el('div','banner');be.appendChild(el('span',null,'Your listing ended on '+dayText(own.data().paidUntil)+', so learners cannot see your profile. Renew to bring it back.'));
+      be.appendChild(actBtn('Renew my listing',function(){show('desk');deskTab='acc';renderDesk();},'solid'));bn.appendChild(be);
+    }else if(isPaid()&&own.data().plan!=='founding'&&daysLeft()<=7){
+      var bw=el('div','banner');bw.appendChild(el('span',null,'Your listing ends in '+daysLeft()+(daysLeft()===1?' day':' days')+' ('+dayText(own.data().paidUntil)+'). Renew to stay visible.'));
+      bw.appendChild(actBtn('Renew',function(){deskTab='acc';renderDesk();},'solid'));bn.appendChild(bw);
+    }else if(!isPaid()&&(!own||own.data().status!=='suspended')){
       var b=el('div','banner');
       if(isPending()){
         b.appendChild(el('span',null,'Approval in progress. We will contact you soon. Your profile goes online automatically once approved.'));
@@ -855,7 +885,6 @@
       [d.qinfo.length>=10&&!!d.qual,'Add your degree or certificate and institution.'],
       [d.fullTime||d.slots.length>=4,'Offer more available times so more learners can fit you in.'],
       [d.rate>0&&!!d.area,'Set a clear price and a teaching area.'],
-      [!!(d.phone&&d.showContact!==false),'Show your phone number so learners can reach you quickly.'],
       [d.ratingCount>0,'Ask a past student to leave a review on your profile.']
     ];
     var done=items.filter(function(x){return x[0];}).length,pct=Math.round(done/items.length*100);
@@ -930,14 +959,88 @@
       it.appendChild(la);box.appendChild(it);
     });
   }
+  /* A short email alert to the Xhuma inbox for renewals and verification requests. */
+  async function alertTeam(subject,note){
+    if(!WEB3FORMS_KEY||!own||!own.exists)return false;
+    var d=own.data(),c=ownContact||{};
+    var body={access_key:WEB3FORMS_KEY,subject:'Xhuma: '+subject+' - '+ct(d.name,60),from_name:'Xhuma website',botcheck:'',name:ct(d.name,60),
+      phone:/^[0-9]{10}$/.test(c.phone||'')?c.phone:'',plan:d.plan,listing_ends:d.paidUntil?new Date(d.paidUntil).toISOString().slice(0,10):'',next_step:note,tutor_id:uid,sign_in_email:curUser?curUser.email:'',open_this_page:CONSOLE_URL};
+    var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort();},10000);
+    try{
+      var r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(body),signal:ctl.signal});
+      var j=await r.json().catch(function(){return {};});
+      return !!(r.ok&&j.success);
+    }catch(e){return false;}finally{clearTimeout(tm);}
+  }
+  var payBusy=false;
+  async function askTeam(fn,subject,note,doneText,out,args){
+    if(payBusy||!sb)return;
+    payBusy=true;out.className='note';out.textContent='Sending\u2026';
+    try{
+      var r=await sb.rpc(fn,args||{});
+      if(r.error)throw r.error;
+      await alertTeam(subject,note);
+      await pollOwn(generation,true);
+      out.textContent=doneText;
+    }catch(e){out.className='note err';out.textContent=friendly(e,'Could not send. Please try again.');}
+    finally{payBusy=false;}
+  }
+  function section(pb,title){pb.appendChild(el('span','sechead',title));}
   function renderPay(){
     var pb=$('accPay');pb.replaceChildren();
-    pb.appendChild(el('span','sechead','Registration'));
-    var g=el('div','kvl'),paid=isPaid(),d=own&&own.exists?own.data():{};
-    g.appendChild(kv('Registration','\u20b9'+FEE+', one time'));
-    g.appendChild(kv('Status',paid?'Approved and online':(isPending()?'Approval in progress':'Not submitted yet')));
+    section(pb,'Listing');
+    var g=el('div','kvl'),paid=isPaid(),d=own&&own.exists?own.data():{},founding=d.plan==='founding';
+    g.appendChild(kv('Plan',planText(d.plan)));
+    var stat=paid?(founding?'Online':'Online until '+dayText(d.paidUntil)):(isExpired()?'Ended on '+dayText(d.paidUntil):(isPending()?'Approval in progress':'Not submitted yet'));
+    g.appendChild(kv('Status',stat));
     pb.appendChild(g);
-    if(!paid&&!isPending()){var a=el('div','actions');a.appendChild(actBtn('Submit for approval',goToPay,'solid'));pb.appendChild(a);}
+    var out=el('p','note');out.setAttribute('role','status');
+    if(!paid&&!isPending()&&!isExpired()){var a=el('div','actions');a.appendChild(actBtn('Submit for approval',goToPay,'solid'));pb.appendChild(a);}
+    if((paid||isExpired())&&!founding){
+      var ra=el('div','actions'),renewMsg='Renewal requested. We will contact you to collect '+inr(PRICES.quarter)+' for 3 months or '+inr(PRICES.year)+' for 12 months.';
+      if(d.renewRequested){ra.appendChild(el('span','note',renewMsg));}
+      else if(isExpired()||daysLeft()<=30){ra.appendChild(actBtn(isExpired()?'Renew my listing':'Renew early',function(){askTeam('request_renewal','renewal requested','Call or email this tutor and take the fee. Then in Supabase > tutors add 3 months (or 12) to paid_until, or run: select private.renew(tutor_id, 3);',renewMsg,out);},'solid'));}
+      pb.appendChild(ra);
+    }
+    if(paid||isExpired()){
+      section(pb,'Verified badge');
+      var vg=el('div','kvl'),vOn=d.verified&&d.verifiedUntil>Date.now();
+      vg.appendChild(kv('Status',vOn?'\u2713 Verified until '+dayText(d.verifiedUntil):(d.verifyRequested?'Requested. We will contact you.':'Not verified')));
+      pb.appendChild(vg);
+      if(!vOn&&!d.verifyRequested&&paid){
+        pb.appendChild(el('p','note','Learners trust profiles with the \u2713 Verified badge, and can filter for them. Our team checks your ID and qualification. '+inr(PRICES.verify)+' per year. Never send ID documents through this site; we will tell you how when we call.'));
+        var va=el('div','actions');
+        va.appendChild(actBtn('Request verification',function(){askTeam('request_verification','verification requested','Call this tutor, check ID and qualification, take the verification fee, then run: select private.verify(tutor_id, 1); (or tick verified in Supabase > tutors).','Verification requested. We will contact you to check your ID and qualification.',out);},'solid'));
+        pb.appendChild(va);
+      }
+      if(d.verified&&d.verifiedUntil&&d.verifiedUntil<=Date.now())pb.appendChild(el('p','note','Your verification ended. Request it again to get the badge back.'));
+    }
+    if(paid){
+      section(pb,'Boost: show at the top');
+      var bg=el('div','kvl'),bOn=d.boostUntil>Date.now();
+      bg.appendChild(kv('Status',bOn?'Boosted until '+dayText(d.boostUntil):(d.boostRequestedDays?'Requested for '+d.boostRequestedDays+' days. We will contact you.':'Not boosted')));
+      pb.appendChild(bg);
+      if(!d.boostRequestedDays){
+        pb.appendChild(el('p','note','A boosted profile is shown at the top of the list with a Sponsored label. '+inr(PRICES.boostDay)+' per day, for 3 to 30 days. At most 3 tutors are boosted at one time; if all 3 places are taken, yours starts when one ends.'));
+        var ba=el('div','actions'),sel2=el('select');sel2.id='boostDays';sel2.setAttribute('aria-label','Number of days');
+        [3,7,14,30].forEach(function(n){var o=el('option',null,n+' days: '+inr(n*PRICES.boostDay));o.value=String(n);sel2.appendChild(o);});
+        ba.appendChild(sel2);
+        ba.appendChild(actBtn('Request boost',function(){var n=Number(sel2.value)||3;askTeam('request_boost','boost requested ('+n+' days)','Collect '+inr(n*PRICES.boostDay)+' ('+n+' days at '+inr(PRICES.boostDay)+'), then run: select private.boost(tutor_id, '+n+');','Boost requested for '+n+' days ('+inr(n*PRICES.boostDay)+'). We will contact you to collect it.',out,{p_days:n});},'solid'));
+        pb.appendChild(ba);
+      }
+    }
+    if(uid){
+      section(pb,'Refer a tutor');
+      var code=uid.replace(/-/g,'').slice(0,6).toUpperCase();
+      var rg=el('div','kvl');rg.appendChild(kv('Your referral code',code));pb.appendChild(rg);
+      pb.appendChild(el('p','note','When a tutor joins using your code and is approved, you get 1 month free. They enter the code on their profile page.'));
+      pb.appendChild(copyBtn(code));
+    }
+    if(paid||isExpired()){
+      section(pb,'Your numbers');
+      var sg=el('div','kvl');sg.appendChild(kv('Profile views',String(d.views||0)));sg.appendChild(kv('Requests received',String(enquiryRows.length)));pb.appendChild(sg);
+    }
+    pb.appendChild(out);
   }
   function renderAcc(){
     renderPay();
@@ -1043,8 +1146,8 @@
       name:ct(d.name,60),phone:/^[0-9]{10}$/.test(c.phone||'')?c.phone:'',teaches:ct(d.skill,80),category:ct(d.cat,40),mode:ct(d.mode,12),
       price:'Rs '+Number(d.rate||0)+' per '+(UNITS[d.rate_unit]||'hour'),experience_years:String(Number(d.years||0)),area:ct(d.area,60),qualification:ct(d.qual,40)+(d.qinfo?' / '+ct(d.qinfo,100):''),
       availability:d.fullTime?'Full-time, any time':(Array.isArray(d.slots)?d.slots.filter(function(x){return VALID[x];}).join(', '):''),about:ct(d.bio,240),
-      phone_email_public:d.showContact===false?'No':'Yes',
-      next_step:'Call or email this tutor and take the registration fee. Then open the Supabase page below, choose the table tutors, find the row whose id matches tutor_id, tick the box paid and save. The profile then goes online by itself.',
+      contact_details:'Private. Learners reach this tutor through requests on Xhuma.',
+      next_step:'Call or email this tutor and take the listing fee. Then open the Supabase page below, choose the table tutors, find the row whose id matches tutor_id, set plan (month, year or founding), then tick paid and save. paid_until fills in by itself and the profile goes online.',
       tutor_id:uid,sign_in_email:curUser?curUser.email:'',open_this_page:CONSOLE_URL};
     if(em)body.email=em;
     var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort();},10000);
@@ -1074,13 +1177,14 @@
       if(ok&&session===generation)return sb.rpc('mark_notified').then(function(){return pollOwn(session,true);});
     }).catch(function(){});
   }
-  var PUBLIC_COLS='id,name,skill,cat,mode,rate,rate_unit,years,area,bio,photo,qual,qinfo,full_time,slots,show_contact,paid,created_at';
-  var TUTOR_COLS='id,name,skill,cat,mode,rate,rate_unit,years,area,bio,photo,qual,qinfo,full_time,slots,show_contact,requested,notified,welcomed,paid,created_at';
+  var PUBLIC_COLS='id,name,skill,cat,mode,rate,rate_unit,years,area,bio,photo,qual,qinfo,full_time,slots,paid,paid_until,verified,verified_until,boost_from,boost_until,created_at';
   function snapOf(o,id){return {exists:true,id:id,data:function(){return o;}};}
   function tutorFromRow(r){
     r=r||{};
     return {name:r.name,skill:r.skill,cat:r.cat,mode:r.mode,rate:r.rate,rateUnit:r.rate_unit,years:r.years,area:r.area,bio:r.bio,photo:r.photo,qual:r.qual,qinfo:r.qinfo,
-      fullTime:r.full_time===true,slots:r.slots,showContact:r.show_contact!==false,requested:r.requested===true,notified:r.notified===true,welcomed:r.welcomed===true,paid:r.paid===true,
+      fullTime:r.full_time===true,slots:r.slots,requested:r.requested===true,notified:r.notified===true,welcomed:r.welcomed===true,paid:r.paid===true,
+      plan:['quarter','year','founding'].indexOf(r.plan)>-1?r.plan:'quarter',boostFrom:r.boost_from?(Date.parse(r.boost_from)||0):0,boostUntil:r.boost_until?(Date.parse(r.boost_until)||0):0,boostRequestedDays:Number(r.boost_requested_days)||0,referredBy:r.referred_by||'',views:Number(r.views)||0,paidUntil:r.paid_until?(Date.parse(r.paid_until)||0):0,verified:r.verified===true,verifiedUntil:r.verified_until?(Date.parse(r.verified_until)||0):0,
+      verifyRequested:r.verify_requested===true,renewRequested:r.renew_requested===true,
       created:r.created_at?(Date.parse(r.created_at)||0):0};
   }
   function enqRow(r){
@@ -1094,7 +1198,7 @@
   async function loadListed(){
     if(!sb)return;
     try{
-      var a=await sb.from('tutors').select(PUBLIC_COLS).eq('paid',true).order('created_at',{ascending:false}).limit(500);
+      var a=await sb.from('tutors').select(PUBLIC_COLS).eq('paid',true).gt('paid_until',new Date().toISOString()).order('created_at',{ascending:false}).limit(500);
       if(a.error)throw a.error;
       var b=await sb.from('tutor_ratings').select('tutor_id,avg,cnt');
       var sig=JSON.stringify([a.data,b.data]);
@@ -1109,7 +1213,7 @@
   }
   async function fetchOwn(id,withDesk){
     var q=[
-      sb.from('tutors').select(TUTOR_COLS).eq('id',id).maybeSingle(),
+      sb.rpc('my_tutor').maybeSingle(),
       sb.from('contacts').select('phone,email').eq('tutor_id',id).maybeSingle(),
       sb.from('enquiries').select('id,name,contact,message,subject,preferred,status,created_at').eq('tutor_id',id).order('created_at',{ascending:false}).limit(300),
       sb.from('reviews').select('rating,name,text,created_at').eq('tutor_id',id).eq('approved',true).order('created_at',{ascending:false}).limit(200)];
