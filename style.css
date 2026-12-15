@@ -352,3 +352,4 @@ dialog:not([open]){display:none!important}
 .stag{border-color:#2563eb;color:#1d4ed8;background:#eff6ff;font-weight:600}
 #boostDays{max-width:15rem}
 .vtag,.stag{white-space:nowrap}
+.rnote{margin:2px 0 0}

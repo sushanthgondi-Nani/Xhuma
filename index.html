@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 <style>dialog:not([open]){display:none!important}</style>
 <script src="boot.js"></script>
 </head><body>
@@ -95,6 +95,7 @@
       <div class="factions"><button type="button" class="tlink" id="clearF">Clear all</button><button type="button" class="btn solid" id="applyF">Show tutors</button></div>
     </div>
     <div class="rhead"><strong id="count">Tutors</strong><span class="note" id="status"></span><select id="sort" aria-label="Sort by"><option value="best">Best match</option><option value="low">Price, low to high</option><option value="exp">Most experience</option><option value="rate">Top rated</option></select></div>
+    <p class="note" id="sponNote" hidden></p>
     <div class="glass list" id="list"></div>
     <div class="afoot"><span>© 2026 Xhuma · <button type="button" class="tlink" data-go="privacy">Privacy</button> · <button type="button" class="tlink" data-go="terms">Terms</button></span></div>
   </section>
@@ -150,6 +151,7 @@
       <div class="field"><label for="fBio">About your teaching</label><textarea id="fBio" maxlength="240" placeholder="Who you teach and what they can do after a few weeks."></textarea></div>
       <div class="field">
         <span class="fl">When you are available</span>
+        <div class="field"><label for="fReply">How fast do you usually reply to a request?</label><select id="fReply"><option value="hours">Within a few hours</option><option value="day" selected>Within a day</option><option value="days">In 2 to 3 days</option></select><span class="note">Learners see this on your profile. Please choose honestly and keep to it.</span></div>
         <label class="check"><input type="checkbox" id="fFull"> Full-time, any day and any time</label>
         <div class="pick" id="pick"></div>
       </div>
@@ -307,7 +309,7 @@
   <section class="app" id="v-privacy" hidden>
     <div class="doc">
       <h2>Privacy policy</h2>
-      <p>Last updated: 12 December 2026</p>
+      <p>Last updated: 15 December 2026</p>
       <h3>Who we are</h3>
       <p>Xhuma helps learners find tutors. Learners browse for free. Tutors create a profile and pay a listing fee, which is renewed monthly or yearly.</p>
       <h3>What we collect</h3>
@@ -338,7 +340,7 @@
   <section class="app" id="v-terms" hidden>
     <div class="doc">
       <h2>Terms and conditions</h2>
-      <p>Last updated: 12 December 2026</p>
+      <p>Last updated: 15 December 2026</p>
       <h3>What Xhuma is</h3>
       <p>Xhuma is a listing service. It helps learners find tutors and helps tutors be found. Xhuma is not a party to any arrangement between a learner and a tutor.</p>
       <h3>For learners</h3>
@@ -351,8 +353,8 @@
       <h3>For tutors</h3>
       <ul>
         <li>You must be 18 or older and give true information, including your photo, qualifications and contact details.</li>
-        <li>A listing costs ₹199 for 3 months or ₹599 for 12 months, paid directly to us. The first 25 tutors pay a one-time founding fee of ₹99 with no renewals. After you submit your profile, the Xhuma team contacts you, takes the payment and approves your profile by hand. Your profile stays online until the end of the period you paid for; renew before then to stay listed. Approval can take some time.</li>
-        <li>A Boost is optional (₹19 per day, 3 to 30 days): your profile is shown at the top of the list with a "Sponsored" label. At most 3 tutors are boosted at a time. A boost is not refunded once it has started.</li>
+        <li>A listing costs ₹199 for 3 months or ₹599 for 12 months (a saving of ₹197 compared with four 3-month renewals), paid directly to us. The first 25 tutors pay a one-time founding fee of ₹99 with no renewals. After you submit your profile, the Xhuma team contacts you, takes the payment and approves your profile by hand. Your profile stays online until the end of the period you paid for; renew before then to stay listed. Approval can take some time.</li>
+        <li>A Boost is optional (₹19 per day, 3 to 30 days): your profile is shown at the top of the list with a "Sponsored" label, which means a paid placement and not a recommendation by Xhuma. At most 3 tutors are boosted at a time. A boost is not refunded once it has started.</li>
         <li>Referral: when a tutor joins with your code and is approved, you get 1 month added to your listing. We may refuse a reward if we believe a code was misused.</li>
         <li>A Verified badge is optional (₹199 per year). We check your ID and qualification, and the badge is removed if you change your name or qualification until it is checked again.</li>
         <li>Do not put phone numbers, emails or links in your profile text, and do not use Xhuma only to find students and then avoid the listing fee by moving them elsewhere.</li>
@@ -392,5 +394,5 @@
 <noscript><p style="position:relative;z-index:30;padding:2em;color:#16253B"><b>Xhuma</b> connects learners with tutors across every field of learning, in person or online. It is free for learners. Please turn on JavaScript to browse tutors.</p></noscript>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body></html>
