@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 <style>dialog:not([open]){display:none!important}</style>
 <script src="boot.js"></script>
 </head><body>
@@ -34,6 +34,7 @@
     </button>
     <nav class="linkpill" aria-label="Main">
       <button type="button" data-go="learn" id="navLearn">Find a tutor</button>
+      <button type="button" data-go="notes" id="navNotes">Study notes</button>
       <button type="button" data-go="desk" id="navTeach" hidden>Dashboard</button>
       <button type="button" data-go="account" id="navAccount" hidden>Account settings</button>
     </nav>
@@ -47,7 +48,8 @@
       <h1 id="h1">Find your tutor. Start learning.</h1>
       <p class="subline" id="subline">Xhuma connects curious minds with tutors across every field of learning. Contact them directly, with no sign-up.</p>
       <div class="choices rv" style="--from:1.25rem;--d:1450ms">
-        <button class="pill big" type="button" data-go="learn">I'm a learner</button>
+        <button class="pill big" type="button" data-go="learn">Find a tutor</button>
+        <button class="pill big alt" type="button" data-go="notes">Study notes</button>
       </div>
       <button class="more rv" style="--from:1rem;--d:1800ms" type="button" id="moreBtn">What is Xhuma? &darr;</button>
     </div>
@@ -57,11 +59,11 @@
   <!-- LEARN -->
   <section class="about" id="v-about" aria-labelledby="aboutH">
     <h2 id="aboutH">What is Xhuma?</h2>
-    <p class="lead">Xhuma is a directory of tutors across every field of learning, in person or online. Learners search and send requests to tutors for free. Tutors pay a small listing fee.</p>
+    <p class="lead">Xhuma is a free marketplace for learning: find tutors across every field, in person or online, and buy or sell study notes. Learners browse and contact tutors for free. Tutors list for free, and anyone can sell their notes at a price they choose. The only paid extra is the optional Verified badge.</p>
     <div class="steps3">
       <div><span class="n">01</span><h3>Search</h3><p>Filter by skill, place, budget and time.</p></div>
       <div><span class="n">02</span><h3>Connect</h3><p>Open a profile and send an enquiry.</p></div>
-      <div><span class="n">03</span><h3>Learn</h3><p>Free for learners. Tutors pay a small listing fee.</p></div>
+      <div><span class="n">03</span><h3>Learn</h3><p>Free for learners. Listing is free for tutors too.</p></div>
     </div>
     <div class="cta">
       <button class="pill big" type="button" data-go="learn">Find a tutor</button>
@@ -95,7 +97,7 @@
       <div class="factions"><button type="button" class="tlink" id="clearF">Clear all</button><button type="button" class="btn solid" id="applyF">Show tutors</button></div>
     </div>
     <div class="rhead"><strong id="count">Tutors</strong><span class="note" id="status"></span><select id="sort" aria-label="Sort by"><option value="best">Best match</option><option value="low">Price, low to high</option><option value="exp">Most experience</option><option value="rate">Top rated</option></select></div>
-    <p class="note" id="sponNote" hidden></p>
+
     <div class="glass list" id="list"></div>
     <div class="afoot"><span>© 2026 Xhuma · <button type="button" class="tlink" data-go="privacy">Privacy</button> · <button type="button" class="tlink" data-go="terms">Terms</button></span></div>
   </section>
@@ -104,7 +106,7 @@
     <h2 id="tTitle">Teach on Xhuma</h2>
     <p class="sub" id="tSub">Sign in or create a tutor account.</p>
     <div class="steps" id="steps">
-      <span data-s="1">1. Account</span><span data-s="2">2. Your profile</span><span data-s="3">3. Make it public</span><span data-s="4">4. Approval</span>
+      <span data-s="1">1. Account</span><span data-s="2">2. Your profile</span>
     </div>
 
     <form class="glass panel formbox" id="s1" method="post" novalidate>
@@ -129,7 +131,7 @@
       <div class="field"><label for="fName">Full name</label><input id="fName" maxlength="60" autocomplete="name"></div>
       <div class="field"><label for="fPhone">Mobile / WhatsApp number (required, 10 digits)</label><input type="tel" id="fPhone" inputmode="numeric" maxlength="10" autocomplete="tel"></div>
       <div class="field"><label for="fEmail">Contact email (optional)</label><input type="email" id="fEmail" maxlength="120"></div>
-      <div class="field"><label for="fRef">Referral code (optional)</label><input id="fRef" maxlength="6" autocomplete="off" placeholder="6 letters or numbers"><span class="hint">If another Xhuma tutor told you about us, enter their code. They get a free month.</span></div>
+
       <p class="hint" style="margin:.2em 0 .6em">Your phone number and email stay private. Learners send you a request on Xhuma and we email it to you straight away. Do not put phone numbers, emails or links in your profile text.</p>
       <div class="photo">
         <div class="avatar big" id="phPrev" aria-hidden="true"></div>
@@ -159,29 +161,13 @@
       <div class="actions"><button class="btn solid" type="submit" id="pub">Save and continue</button></div>
     </form>
 
-    <dialog class="glass paydlg" id="payDlg" aria-labelledby="payT">
-      <form id="s3" novalidate>
-        <h2 id="payT" style="margin:0 0 .3em">Make your profile public</h2>
-        <p class="sub" style="margin:0 0 .8em">Your profile is ready. Submit it for approval and it goes online for everyone to see.</p>
-        <div class="feebox"><span class="lab">Listing fee</span><b id="feeMain"></b><span class="note" id="feeNote"></span></div>
-        <div id="payBox"></div>
-        <div class="msg" id="m3" role="status" aria-live="polite"></div>
-        <div class="actions"><button class="btn solid" type="submit" id="payGo">Submit for approval</button><button class="btn" type="button" id="back2">Back</button></div>
-      </form>
-    </dialog>
-
-    <div class="glass panel formbox" id="s4" hidden>
-      <h2 style="margin:0" id="s4T">Approval in progress</h2>
-      <p class="sub" id="m4" style="margin:0">Your payment details are with us.</p>
-      <div class="actions"><button class="btn solid" type="button" data-go="desk">Go to my dashboard</button><button class="btn" type="button" data-go="learn">See the tutor list</button><button class="btn" type="button" id="edit">Edit my profile</button></div>
-    </div>
     <div class="afoot"><span>© 2026 Xhuma · <button type="button" class="tlink" data-go="privacy">Privacy</button> · <button type="button" class="tlink" data-go="terms">Terms</button></span><span>Your listing is tied to the account you are signed in with.</span></div>
   </section>
 
   <section class="app" id="v-account" hidden>
     <h2>Account settings</h2>
     <div class="glass panel formbox" id="accountSignIn">
-      <p>Sign in to manage your tutor account.</p>
+      <p>Sign in to manage your account.</p>
       <div class="actions"><button class="btn solid" type="button" data-go="teach">Tutor sign in</button></div>
     </div>
     <div class="glass panel formbox" id="session" hidden>
@@ -193,8 +179,8 @@
     </div>
     <dialog class="glass panel formbox" id="deleteDialog" aria-labelledby="deleteTitle">
       <form id="deleteForm" method="dialog">
-        <h2 id="deleteTitle">Delete tutor account?</h2>
-        <p>This permanently deletes your sign-in, tutor profile, learner requests, reviews and dashboard data. It does not refund payments.</p>
+        <h2 id="deleteTitle">Delete account?</h2>
+        <p>This permanently deletes your sign-in, tutor profile, notes, orders, learner requests, reviews and dashboard data.</p>
         <div class="field"><label for="deletePassword">Confirm your password</label><input type="password" id="deletePassword" autocomplete="current-password" required></div>
         <div class="msg" id="deleteStatus" role="status"></div>
         <div class="actions"><button class="btn" type="button" id="cancelDelete">Cancel</button><button class="btn solid" type="submit" id="confirmDelete">Permanently delete account</button></div>
@@ -306,27 +292,30 @@
     </div>
   </section>
 
+  <section class="app" id="v-notes" hidden aria-live="polite"></section>
+
   <section class="app" id="v-privacy" hidden>
     <div class="doc">
       <h2>Privacy policy</h2>
       <p>Last updated: 15 December 2026</p>
       <h3>Who we are</h3>
-      <p>Xhuma helps learners find tutors. Learners browse for free. Tutors create a profile and pay a listing fee, which is renewed monthly or yearly.</p>
+      <p>Xhuma helps learners find tutors and buy study notes. Learners browse for free. Tutors list for free, and anyone with an account can sell notes for free. The only paid item is the optional Verified badge.</p>
       <h3>What we collect</h3>
       <ul>
         <li><b>Learners who only browse:</b> nothing.</li>
         <li><b>Learners who send a request or review:</b> the name, phone or email, and message you type. We also keep a one-way scrambled form of your network address for a short time, only to stop spam.</li>
         <li><b>Tutors:</b> email and password (your password is stored only in scrambled form by Supabase and is never visible to us), name, phone, optional photo, qualifications, subject, price, location, availability and description, plus your dashboard notes.</li>
-        <li><b>Payments:</b> we contact you using the phone number or email on your profile and take the listing fee (and the optional verification fee) from you directly. When your listing is about to end, we also email you a reminder. We never ask for your UPI PIN or bank login.</li>
+        <li><b>Notes sellers:</b> email, a display name and, if you sell paid notes, your UPI ID (shown to a buyer only after they place an order for your note). The PDF files you upload are stored privately; they are never public and can only be downloaded with a private link emailed to a buyer.</li>
+        <li><b>Notes buyers:</b> the name and email you type when you order. The seller of that note sees them so they can match your payment, and we email your download link to that address. Payments for notes go directly from you to the seller by UPI. Xhuma never touches that money and never sees your UPI app or bank details. For the Verified badge, we contact you and take the fee from you directly; we never ask for your UPI PIN or passwords.</li>
       </ul>
       <h3>What is public</h3>
-      <p>We count how many times each profile is opened (only a number, never who opened it) and show that number to the tutor. Once your profile is approved, your name, photo, subject, price, area, description, qualifications and availability are public. Your phone number and email are never shown to visitors. When a learner sends you a request, we email it to you together with the contact details the learner typed. If you have the Verified badge, the badge is also public.</p>
+      <p>We count how many times each profile is opened (only a number, never who opened it) and show that number to the tutor. Your name, photo, subject, price, area, description, qualifications and availability are public once you save your profile. Your phone number and email are never shown to visitors. When a learner sends you a request, we email it to you together with the contact details the learner typed. If you have the Verified badge, the badge is also public. Notes you put on sale (title, subject, level, description, price, page count and your display name) are public; the PDF file itself is private.</p>
       <h3>How we use it</h3>
-      <p>To list tutors (when you submit your profile, an email-forwarding service sends your profile details, including your phone number and email, to the Xhuma team so we can contact you), pass learner requests to tutors (we email the request, including the learner's name, phone or email and message, to the tutor), contact tutors, confirm payments by hand, send renewal reminders, and remove fake or misleading profiles. We do not sell your data and we show no advertising.</p>
+      <p>To list tutors, pass learner requests to tutors (we email the request, including the learner's name, phone or email and message, to the tutor), tell a seller by email that someone placed an order, email a buyer their private download link, contact people who ask for the Verified badge, and remove fake or misleading profiles and notes. We do not sell your data and we show no advertising.</p>
       <h3>Cookies and tracking</h3>
       <p>No advertising or tracking cookies and no analytics. Your sign-in is kept in your browser until you sign out.</p>
       <h3>Where data is stored</h3>
-      <p>In a Supabase database (Postgres) with strict row-level access rules: you can edit only your own profile, and only the Xhuma team can approve and list a profile.</p>
+      <p>In a Supabase database (Postgres) with strict row-level access rules: you can edit only your own profile and notes, and PDF files sit in a private storage bucket that nobody can open without a link we create for a paid or free order.</p>
       <h3>Your choices</h3>
       <p>You can edit your profile at any time, download your data, or delete your account in Account settings. Deleting removes your profile, requests, reviews and sign-in.</p>
       <h3>Children</h3>
@@ -353,16 +342,26 @@
       <h3>For tutors</h3>
       <ul>
         <li>You must be 18 or older and give true information, including your photo, qualifications and contact details.</li>
-        <li>A listing costs ₹199 for 3 months or ₹599 for 12 months (a saving of ₹197 compared with four 3-month renewals), paid directly to us. The first 25 tutors pay a one-time founding fee of ₹99 with no renewals. After you submit your profile, the Xhuma team contacts you, takes the payment and approves your profile by hand. Your profile stays online until the end of the period you paid for; renew before then to stay listed. Approval can take some time.</li>
-        <li>A Boost is optional (₹19 per day, 3 to 30 days): your profile is shown at the top of the list with a "Sponsored" label, which means a paid placement and not a recommendation by Xhuma. At most 3 tutors are boosted at a time. A boost is not refunded once it has started.</li>
-        <li>Referral: when a tutor joins with your code and is approved, you get 1 month added to your listing. We may refuse a reward if we believe a code was misused.</li>
-        <li>A Verified badge is optional (₹199 per year). We check your ID and qualification, and the badge is removed if you change your name or qualification until it is checked again.</li>
-        <li>Do not put phone numbers, emails or links in your profile text, and do not use Xhuma only to find students and then avoid the listing fee by moving them elsewhere.</li>
-        <li>The fee is for being listed. It is not a promise of any enquiries, students or income.</li>
+        <li>Listing your profile on Xhuma is free. You can list yourself as a tutor and also sell notes at no cost.</li>
+
+
+        <li>A Verified badge is optional and is the only paid item on Xhuma (₹199 per year, paid directly to us). We check your ID and qualification, and the badge is removed if you change your name or qualification until it is checked again.</li>
+        <li>Do not put phone numbers, emails or links in your profile text.</li>
+        <li>Being listed is not a promise of any enquiries, students or income.</li>
         <li>Fake, misleading or offensive profiles and reviews will be removed or suspended.</li>
       </ul>
+      <h3>Study notes: buying and selling</h3>
+      <ul>
+        <li>Anyone with an account can sell notes for free, and set any price from ₹0 to ₹9,999. A seller who is not a tutor has a notes-only account; it can be upgraded to a tutor account for free.</li>
+        <li>You may only upload notes you wrote yourself or have the right to sell. Do not upload other people's books, paid course material, exam papers that are not yours to share, or anything illegal, hateful or misleading. Do not put phone numbers, emails or links in note titles or descriptions.</li>
+        <li>Each seller can keep up to 10 notes, each a PDF of up to 5 MB.</li>
+        <li>Notes go live straight away. Any visitor can press Report on a note. A note that several different people report is hidden automatically until Xhuma checks it. We may remove notes and accounts that break these terms.</li>
+        <li>Xhuma takes no commission. A buyer pays the seller directly by UPI, and the seller confirms they received the money; Xhuma then emails the buyer a private download link (valid for 30 days and 10 downloads). Xhuma never handles the money, so a payment dispute or refund is between buyer and seller. Check the note title, description and page count before paying. Pay only the amount shown and never share your UPI PIN with anyone.</li>
+        <li>The seller can see the name and email a buyer typed, only to match the payment. Do not use them for anything else.</li>
+        <li>The buyer gets the notes for personal study and may not copy or resell them.</li>
+      </ul>
       <h3>Refunds and cancellation</h3>
-      <p>The listing fee is non-refundable once your profile has been listed, except if you were charged more than once or charged without being listed, in which case we will refund the extra or unlisted payment in full. Refunds go back to the original payment method within 5 to 7 working days. A profile removed for breaking these terms is not refunded. You can delete your account at any time; renewals are never automatic, so there is nothing to cancel.</p>
+      <p>The Verified badge fee is non-refundable once the badge is given, except if you were charged more than once or charged without receiving it, in which case we will refund the extra or unused payment in full. A profile removed for breaking these terms is not refunded. You can delete your account at any time; nothing renews automatically.</p>
       <h3>Responsibility</h3>
       <p>Xhuma does not verify every claim a tutor makes and is not responsible for the quality of teaching, for what happens between a learner and a tutor, or for money paid between them. The service is provided as it is, and may change or stop at any time.</p>
       <h3>Privacy</h3>
@@ -394,5 +393,6 @@
 <noscript><p style="position:relative;z-index:30;padding:2em;color:#16253B"><b>Xhuma</b> connects learners with tutors across every field of learning, in person or online. It is free for learners. Please turn on JavaScript to browse tutors.</p></noscript>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
+<script src="notes.js?v=7"></script>
 </body></html>
